@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "YFxCNtR87v0=",
+  "success": true,
+  "projectFilePath": "/Users/gabrielkobayashi/Documents/Estudos/Catalogo/Catalogo.Domain/Catalogo.Domain.csproj",
+  "expectedPackageFiles": [
+    "/Users/gabrielkobayashi/.nuget/packages/oneof/3.0.271/oneof.3.0.271.nupkg.sha512"
+  ],
+  "logs": []
+}

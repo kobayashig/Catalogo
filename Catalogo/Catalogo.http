@@ -1,0 +1,6 @@
+@Host = http://localhost:5225
+
+GET {Host}/cliente
+Accept: application/json
+
+###
