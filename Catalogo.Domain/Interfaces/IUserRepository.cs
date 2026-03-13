@@ -6,4 +6,5 @@ public interface IUserRepository
 {
     Task RegisterAsync(Users user);
     Task<Users> GetUserByUsernameAsync(string username);
+    Task ChangeRoleAsync(Users user);
 }

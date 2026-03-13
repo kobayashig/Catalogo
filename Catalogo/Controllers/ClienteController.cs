@@ -1,5 +1,4 @@
 using Catalogo.Application.Dtos.Cliente;
-using Catalogo.Application.Extensions;
 using Catalogo.Application.Handlers.Cliente;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -17,26 +16,28 @@ public class ClienteController : ControllerBase
         _handler = handler;
     }
     
-    [HttpGet("/cliente/{id}")]
+    [HttpGet("/cliente/{id}", Name = "GetById")]
     public async Task<IResult> GetByIdAsync([FromRoute] Guid id)
     {
-        var cliente = _handler.GetById(id).Result;
-        return cliente.Match(
-            c => Results.Ok(c),
-            Results.NotFound);
+        var result = _handler.GetByIdAsync(id).Result;
+
+        if (!result.IsSuccess)
+            return Results.NotFound(result.Erro);
+        
+        return Results.Ok(result.Value);
     }
     
     [HttpGet("/cliente")]
     public async Task<IResult> GetAllAsync()
     {
-        var clientes = await _handler.GetAll();
-        return Results.Ok(clientes);
+        var result = await _handler.GetAllAsync();
+        return Results.Ok(result);
     }
 
     [HttpPost("/cliente")]
     public async Task<IResult> PostAsync([FromBody] ClientePostRequest request)
     {
-        var result = await _handler.AddServices(request);
-        return Results.CreatedAtRoute();
+        var result = await _handler.PostAsync(request);
+        return Results.CreatedAtRoute("GetById", new { id = result.Id }, result);
     }
 }

@@ -11,39 +11,55 @@ namespace Catalogo.Controllers;
 [Route("[controller]")]
 public class UserController : ControllerBase
 {
-    private readonly UserHandler _userHandler;
+    private readonly UserHandler _handler;
 
-    public UserController(UserHandler userHandler)
+    public UserController(UserHandler handler)
     {
-        _userHandler = userHandler;
+        _handler = handler;
     }
 
     [HttpPost("register")]
-    public async Task<IResult> Register([FromBody] UserRegisterRequest request)
+    public async Task<IResult> RegisterAsync([FromBody] UserRegisterRequest request)
     {
-        var result = await _userHandler.Register(request);
+        var result = await _handler.RegisterAsync(request);
 
-        if (result.IsSuccess())
-            return Results.Ok(result.GetSuccessResult());
-
-        switch (result.GetError().ErrorType)
-        {
-            case ErrorType.BadRequest:
-                return Results.BadRequest(result.GetError());
-            case ErrorType.Conflict:
-                return Results.Conflict(result.GetError());
-            default:
-                return Results.InternalServerError(result.GetError());
-        }
+        if (!result.IsSuccess)
+            return result?.Erro?.Code switch
+            {
+                ErrorType.BadRequest => Results.BadRequest(result.Erro),
+                ErrorType.Conflict => Results.Conflict(result.Erro),
+                _ => Results.InternalServerError(result?.Erro)
+            };
+        
+        return Results.Ok(result.Value);
     }
     
     [HttpPost("login")]
-    public async Task<IResult> Login([FromBody] UserLoginRequest request)
+    public async Task<IResult> LoginAsync([FromBody] UserLoginRequest request)
     {
-        var token = await _userHandler.Login(request);
-        if (!token.IsSuccess()) return Results.NotFound();
+        var result = await _handler.LoginAsync(request);
+
+        if (!result.IsSuccess)
+            return Results.NotFound(result.Erro);
         
-        return Results.Ok(token.GetSuccessResult());
+        return Results.Ok(result.Value);
+    }
+    
+    [HttpPatch("change-role")]
+    public async Task<IResult> ChangeRole([FromBody] UserChangeRoleRequest request)
+    {
+        var result = await _handler.ChangeRoleAsync(request);
+    
+        if (!result.IsSuccess)
+            return result?.Erro?.Code switch
+            {
+                ErrorType.BadRequest => Results.BadRequest(result.Erro),
+                ErrorType.Conflict => Results.Conflict(result.Erro),
+                ErrorType.NotFound => Results.NotFound(result.Erro),
+                _ => Results.InternalServerError(result?.Erro)
+            };
+        
+        return Results.NoContent();
     }
 
     [HttpPost("refresh-token")]
@@ -52,7 +68,7 @@ public class UserController : ControllerBase
         if (string.IsNullOrWhiteSpace(request.RefreshToken))
             return Results.BadRequest();
         
-        var refreshToken = await _userHandler.Refresh(request);
-        return Results.Ok(refreshToken);
+        var result = await _handler.RefreshTokenAsync(request);
+        return Results.Ok(result.Value);
     }
 }

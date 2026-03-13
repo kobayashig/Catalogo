@@ -2,7 +2,6 @@ using Catalogo.Application.Dtos.Cliente;
 using Catalogo.Application.Extensions;
 using Catalogo.Domain.Errors;
 using Catalogo.Domain.Interfaces;
-using OneOf;
 
 namespace Catalogo.Application.Handlers.Cliente;
 
@@ -15,7 +14,7 @@ public class ClienteHandler
         _clienteRepository = clienteRepository;
     }
 
-    public async Task<ClientePostResponse> AddServices(ClientePostRequest request)
+    public async Task<ClientePostResponse> PostAsync(ClientePostRequest request)
     {
         var cliente = request.AsCliente();
 
@@ -26,16 +25,16 @@ public class ClienteHandler
             cliente.Nome);
     }
 
-    public async Task<OneOf<ClienteGetResponse, ErrorBase>> GetById(Guid id)
+    public async Task<Result<ClienteGetResponse>> GetByIdAsync(Guid id)
     {
         var cliente = await _clienteRepository.GetByIdAsync(id);
 
-        if (cliente is null) return new ClienteNotFound();
+        if (cliente is null) return Errors.ClienteNotFound;
 
         return cliente.AsGetResponseDto();
     }
 
-    public async Task<IEnumerable<ClienteGetResponse>> GetAll()
+    public async Task<IEnumerable<ClienteGetResponse>> GetAllAsync()
     {
         var clientes = await _clienteRepository.GetAllAsync();
 

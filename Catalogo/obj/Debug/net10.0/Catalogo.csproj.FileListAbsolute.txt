@@ -53,3 +53,4 @@
 /Users/gabrielkobayashi/Documents/Estudos/Catalogo/Catalogo/bin/Debug/net10.0/Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
 /Users/gabrielkobayashi/Documents/Estudos/Catalogo/Catalogo/bin/Debug/net10.0/Microsoft.IdentityModel.Tokens.dll
 /Users/gabrielkobayashi/Documents/Estudos/Catalogo/Catalogo/bin/Debug/net10.0/System.IdentityModel.Tokens.Jwt.dll
+/Users/gabrielkobayashi/Documents/Estudos/Catalogo/Catalogo/obj/Debug/net10.0/Catalogo.sourcelink.json

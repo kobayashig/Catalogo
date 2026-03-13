@@ -28,4 +28,10 @@ public class UserRepository : IUserRepository
         var filter = _filterBuilder.Eq(c => c.Username, username);
         return await _collection.Find(filter).FirstOrDefaultAsync();
     }
+    
+    public async Task ChangeRoleAsync(Users user)
+    {
+        var filter = _filterBuilder.Eq(c => c.Username, user.Username);
+        await _collection.ReplaceOneAsync(filter, user);
+    }
 }

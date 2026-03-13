@@ -17,4 +17,7 @@
   &lt;TestAncestor&gt;
     &lt;TestId&gt;xUnit::2E3FF930-6E5F-4498-85BD-98D8101F2FE2::net10.0::Catalogo.Test.UnitTest1&lt;/TestId&gt;
   &lt;/TestAncestor&gt;
-&lt;/SessionState&gt;</s:String></wpf:ResourceDictionary>
+&lt;/SessionState&gt;</s:String>
+	<s:Boolean x:Key="/Default/UserDictionary/Words/=Cliente/@EntryIndexedValue">True</s:Boolean>
+	<s:Boolean x:Key="/Default/UserDictionary/Words/=Dtos/@EntryIndexedValue">True</s:Boolean>
+	<s:Boolean x:Key="/Default/UserDictionary/Words/=obrigat_00F3rio/@EntryIndexedValue">True</s:Boolean></wpf:ResourceDictionary>

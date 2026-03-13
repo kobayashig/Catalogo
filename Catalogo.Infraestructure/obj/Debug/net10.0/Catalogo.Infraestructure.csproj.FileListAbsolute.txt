@@ -15,3 +15,4 @@
 /Users/gabrielkobayashi/Documents/Estudos/Catalogo/Catalogo.Infraestructure/obj/Debug/net10.0/refint/Catalogo.Infraestructure.dll
 /Users/gabrielkobayashi/Documents/Estudos/Catalogo/Catalogo.Infraestructure/obj/Debug/net10.0/Catalogo.Infraestructure.pdb
 /Users/gabrielkobayashi/Documents/Estudos/Catalogo/Catalogo.Infraestructure/obj/Debug/net10.0/ref/Catalogo.Infraestructure.dll
+/Users/gabrielkobayashi/Documents/Estudos/Catalogo/Catalogo.Infraestructure/obj/Debug/net10.0/Catalogo.Infraestructure.sourcelink.json
