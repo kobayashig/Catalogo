@@ -1,5 +1,6 @@
 using Catalogo.Domain.Entities;
 using Catalogo.Domain.Interfaces;
+using MongoDB.Bson;
 using MongoDB.Driver;
 
 namespace Catalogo.Infraestructure.Repositories;
@@ -16,6 +17,11 @@ public class UserRepository : IUserRepository
     {
         IMongoDatabase database = client.GetDatabase(DatabaseName);
         _collection = database.GetCollection<Users>(TableName);
+    }
+
+    public async Task<IEnumerable<Users>> GetAllAsync()
+    {
+        return await _collection.Find(new BsonDocument()).ToListAsync();
     }
 
     public async Task RegisterAsync(Users user)

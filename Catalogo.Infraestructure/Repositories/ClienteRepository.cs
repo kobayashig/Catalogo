@@ -19,13 +19,13 @@ public class ClienteRepository : IClienteRepository
         _collection = database.GetCollection<Cliente>(TableName);
     }
     
-    public async Task<Cliente> GetByIdAsync(Guid id)
+    public async Task<Cliente?> GetByIdAsync(Guid id)
     {
         var filter = _filterBuilder.Eq(c => c.Id, id);
         return await _collection.Find(filter).SingleOrDefaultAsync();
     }
 
-    public async Task<IEnumerable<Cliente>> GetAllAsync()
+    public async Task<IEnumerable<Cliente?>> GetAllAsync()
     {
         return await _collection.Find(new BsonDocument()).ToListAsync();
     }
