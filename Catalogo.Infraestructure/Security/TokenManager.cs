@@ -3,54 +3,50 @@ using System.Security.Claims;
 using System.Text;
 using Catalogo.Domain.Entities;
 using Catalogo.Domain.Interfaces;
-using Microsoft.Extensions.Configuration;
+using Catalogo.Infraestructure.Settings;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Catalogo.Infraestructure.Security;
 
 public sealed class TokenManager : ITokenManager
 {
-    private readonly IConfiguration _configuration;
+    private readonly JwtSettings _jwtSettings;
 
-    public TokenManager(IConfiguration configuration)
+    public TokenManager(IOptions<JwtSettings> jwtSettings)
     {
-        _configuration = configuration;
+        _jwtSettings = jwtSettings.Value;
     }
     
     public string GenerateToken(Users user)
     {
         var handler = new JwtSecurityTokenHandler();
-        
-        var jwtSettings = _configuration.GetSection("JwtSettings");
+
         var secretKey = new SymmetricSecurityKey(
-            Encoding.UTF8.GetBytes(jwtSettings["secretKey"] ?? string.Empty));
-
-        var claims = new List<Claim>()
-        {
-            new(JwtRegisteredClaimNames.Sub, user.Username, user.Password),
-            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-        };
+            Encoding.UTF8.GetBytes(_jwtSettings.SecretKey));
         
-        claims.Add(new Claim(ClaimTypes.Role, user.Role.ToString()));
-
-        var tempoExpiracao = jwtSettings.GetValue<int>("ExpirationTimeInMinutes");
+        var claims = new List<Claim>
+        {
+            new(JwtRegisteredClaimNames.Sub, user.Username),
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+            new(ClaimTypes.Role, user.Role.ToString())
+        };
 
         var token = new JwtSecurityToken(
-            issuer: jwtSettings.GetValue<string>("Issuer"),
-            audience: jwtSettings.GetValue<string>("Audience"),
+            issuer: _jwtSettings.Issuer,
+            audience: _jwtSettings.Audience,
             claims: claims,
-            expires: DateTime.UtcNow.AddMinutes(tempoExpiracao),
+            expires: DateTime.UtcNow.AddMinutes(_jwtSettings.ExpirationTimeInMinutes),
             signingCredentials: new SigningCredentials(secretKey, SecurityAlgorithms.HmacSha256)
-            );
+        );
 
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
     
     public string GenerateRefreshToken(Users user)
     {
-        var jwtSettings = _configuration.GetSection("JwtSettings");
         var secretKey = new SymmetricSecurityKey(
-            Encoding.UTF8.GetBytes(jwtSettings["secretKey"] ?? string.Empty));
+            Encoding.UTF8.GetBytes(_jwtSettings.SecretKey));
 
         var claims = new List<Claim>()
         {
@@ -58,14 +54,12 @@ public sealed class TokenManager : ITokenManager
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             new("token_type", "refresh")
         };
-        
-        var tempoExpiracao = jwtSettings.GetValue<int>("RefreshTokenExpirationTimeInMinutes");
 
         var token = new JwtSecurityToken(
-            issuer: jwtSettings.GetValue<string>("Issuer"),
-            audience: jwtSettings.GetValue<string>("Audience"),
+            issuer: _jwtSettings.Issuer,
+            audience: _jwtSettings.Audience,
             claims: claims,
-            expires: DateTime.UtcNow.AddMinutes(tempoExpiracao),
+            expires: DateTime.UtcNow.AddMinutes(_jwtSettings.RefreshExpirationTimeInMinutes),
             signingCredentials: new SigningCredentials(secretKey, SecurityAlgorithms.HmacSha256)
         );
 
@@ -77,7 +71,7 @@ public sealed class TokenManager : ITokenManager
         if (string.IsNullOrWhiteSpace(token))
             return (false, null);
 
-        var tokenParameters = TokenHelpers.GetTokenValidationParameters(_configuration);
+        var tokenParameters = TokenHelpers.GetTokenValidationParameters(_jwtSettings);
         var validTokenResult = await new JwtSecurityTokenHandler().ValidateTokenAsync(token, tokenParameters);
 
         if (!validTokenResult.IsValid)

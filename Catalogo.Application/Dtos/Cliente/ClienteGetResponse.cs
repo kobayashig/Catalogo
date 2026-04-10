@@ -2,7 +2,7 @@ namespace Catalogo.Application.Dtos.Cliente;
 
 public record ClienteGetResponse(
     Guid Id,
-    string Nome, 
+    string? Nome, 
     DateTime DtCriacao,
     DateTime? DtAtualizacao,
     DateTime DtNascimento,

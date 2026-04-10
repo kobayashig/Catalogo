@@ -1,6 +1,6 @@
 using Catalogo.Domain.Entities;
 
-namespace Catalogo.Application.Interface;
+namespace Catalogo.Domain.Interfaces;
 
 public interface IPasswordHasherService
 {

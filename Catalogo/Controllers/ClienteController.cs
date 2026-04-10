@@ -17,41 +17,43 @@ public class ClienteController : ControllerBase
         _handler = handler;
     }
     
-    [Authorize(Roles = nameof(Roles.Admin))]
-    [Authorize(Roles = nameof(Roles.User))]
+    [Authorize]
     [HttpGet("/cliente/{id}", Name = "GetById")]
-    public async Task<IResult> GetByIdAsync([FromRoute] Guid id)
+    public async Task<IActionResult> GetByIdAsync([FromRoute] Guid id)
     {
         var result = await _handler.GetByIdAsync(id);
 
-        if (!result.IsSuccess)
-            return Results.NotFound(result.Erro);
+        if (!result.IsSuccess || result is { IsSuccess: true, Value: null })
+            return NotFound();
         
-        return Results.Ok(result.Value);
+        return Ok(result.Value);
     }
     
-    [Authorize(Roles = nameof(Roles.Admin))]
-    [Authorize(Roles = nameof(Roles.User))]
+    [Authorize]
     [HttpGet("/cliente")]
-    public async Task<IResult> GetAllAsync()
+    public async Task<IActionResult> GetAllAsync()
     {
         var result = await _handler.GetAllAsync();
-        return Results.Ok(result);
+        return Ok(result);
     }
 
-    [Authorize(Roles = nameof(Roles.Admin))]
+    [Authorize]
     [HttpPost("/cliente")]
-    public async Task<IResult> PostAsync([FromBody] ClientePostRequest request)
+    public async Task<IActionResult> PostAsync([FromBody] ClientePostRequest request)
     {
         var result = await _handler.PostAsync(request);
-        return Results.CreatedAtRoute("GetById", new { id = result.Id }, result);
+        return CreatedAtRoute("GetById", new { id = result.Id }, result);
     }
 
-    [Authorize(Roles = nameof(Roles.Admin))]
+    [Authorize]
     [HttpPut("/cliente/{id}")]
-    public async Task<IResult> PutAsync([FromRoute] Guid id, [FromBody] ClientePutRequest request)
+    public async Task<IActionResult> PutAsync([FromRoute] Guid id, [FromBody] ClientePutRequest request)
     {
-        await _handler.PutAsync(id, request);
-        return Results.NoContent();
+        var result = await _handler.PutAsync(id, request);
+
+        if (!result.IsSuccess)
+            NotFound();
+        
+        return NoContent();
     }
 }

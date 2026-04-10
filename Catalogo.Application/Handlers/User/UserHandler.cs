@@ -1,20 +1,21 @@
 using Catalogo.Application.Dtos.User;
 using Catalogo.Application.Extensions;
+using Catalogo.Application.Interface;
 using Catalogo.Domain.Enums;
 using Catalogo.Domain.Errors;
 using Catalogo.Domain.Interfaces;
 
 namespace Catalogo.Application.Handlers.User;
 
-public class UserHandler
+public class UserHandler : IUserService
 {
     private readonly IUserRepository _userRepository;
-    private readonly ITokenManager _tokenManager;
+    private readonly IPasswordHasherService _passwordHasherService;
     
-    public UserHandler(IUserRepository userRepository, ITokenManager tokenManager) 
+    public UserHandler(IUserRepository userRepository, IPasswordHasherService passwordHasherService) 
     {
         _userRepository = userRepository;
-        _tokenManager = tokenManager;
+        _passwordHasherService = passwordHasherService;
     }
 
     public async Task<Result<UserRegisterResponse>> RegisterAsync(UserRegisterRequest request)
@@ -27,39 +28,25 @@ public class UserHandler
         
         if (user is not null)
             return Errors.UserConflict;
+        
+        var newUser = request.AsUsers();
+        
+        newUser.Password = _passwordHasherService.HashPassword(newUser, request.Password);
 
-        await _userRepository.RegisterAsync(request.AsUsers());
+        await _userRepository.RegisterAsync(newUser);
         
         return new UserRegisterResponse(request.Username);
     }
 
-    public async Task<Result<UserLoginResponse>> LoginAsync(UserLoginRequest request)
+    public async Task<IEnumerable<UserGetResponse>> GetAllAsync()
     {
-        var user = await _userRepository.GetUserByUsernameAsync(request.Username);
-        if (user is null) return Errors.UserNotFound;
-
-        var token = _tokenManager.GenerateToken(user);
-        var refreshToken = _tokenManager.GenerateToken(user);
-        
-        return new UserLoginResponse(token, refreshToken);
+        var result = await _userRepository.GetAllAsync();
+        return result.AsIEnumerableGetResponseDto();
     }
 
-    public async Task<Result<UserLoginRefreshResponse>> RefreshTokenAsync(UserLoginRefreshRequest request)
+    public Task<Result<UserGetResponse>> GetByIdAsync(Guid id)
     {
-        var isValidTokenResult = await _tokenManager.ValidateToken(request.RefreshToken);
-
-        if (!isValidTokenResult.isValid)
-            return Errors.UserUnauthorized;
-
-        var username = isValidTokenResult.user;
-        if (username is null)
-            return Errors.UserNotFound;
-        
-        var user = await _userRepository.GetUserByUsernameAsync(username);
-        
-        var token = _tokenManager.GenerateToken(user);
-        var refresh = _tokenManager.GenerateRefreshToken(user);
-        return new UserLoginRefreshResponse(token, refresh);
+        throw new NotImplementedException();
     }
 
     public async Task<Result<bool>> ChangeRoleAsync(UserChangeRoleRequest request)

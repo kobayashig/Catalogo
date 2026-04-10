@@ -1,5 +1,7 @@
 using Catalogo.Domain.Entities;
 using Catalogo.Domain.Interfaces;
+using Catalogo.Infraestructure.Settings;
+using Microsoft.Extensions.Options;
 using MongoDB.Bson;
 using MongoDB.Driver;
 
@@ -7,16 +9,13 @@ namespace Catalogo.Infraestructure.Repositories;
 
 public class ClienteRepository : IClienteRepository
 {
-    private const string DatabaseName = "Catalogo";
-    private const string TableName = "Cliente";
-    
     private readonly IMongoCollection<Cliente> _collection;
     private readonly FilterDefinitionBuilder<Cliente> _filterBuilder = Builders<Cliente>.Filter;
 
-    public ClienteRepository(IMongoClient client)
+    public ClienteRepository(IMongoClient client, IOptions<SettingsMongoDb> settings)
     {
-        IMongoDatabase database = client.GetDatabase(DatabaseName);
-        _collection = database.GetCollection<Cliente>(TableName);
+        IMongoDatabase database = client.GetDatabase(settings.Value.DatabaseName);
+        _collection = database.GetCollection<Cliente>(settings.Value.Clientes);
     }
     
     public async Task<Cliente?> GetByIdAsync(Guid id)

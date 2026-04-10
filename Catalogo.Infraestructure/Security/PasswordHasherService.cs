@@ -1,4 +1,4 @@
-using Catalogo.Application.Interface;
+using Catalogo.Domain.Interfaces;
 using Catalogo.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 

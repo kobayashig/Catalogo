@@ -26,8 +26,6 @@ public class LoginController : ControllerBase
         return Results.Ok(result.Value);
     }
     
-    
-    
     [HttpPost("login")]
     public async Task<IResult> LoginAsync([FromBody] UserLoginRequest request)
     {

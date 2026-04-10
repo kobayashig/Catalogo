@@ -1,24 +1,24 @@
 using System.Text;
-using Microsoft.Extensions.Configuration;
+using Catalogo.Infraestructure.Settings;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Catalogo.Infraestructure.Security;
 
 public static class TokenHelpers
 {
-    public static TokenValidationParameters GetTokenValidationParameters(IConfiguration configuration)
+    public static TokenValidationParameters GetTokenValidationParameters(JwtSettings settings)
     {
-        var tokenKey = Encoding.UTF8.GetBytes(configuration["JwtSettings:SecretKey"] ?? string.Empty);
-    
-        return new TokenValidationParameters()
+        var tokenKey = Encoding.UTF8.GetBytes(settings.SecretKey);
+
+        return new TokenValidationParameters
         {
             ValidateLifetime = true,
-            ClockSkew = TimeSpan.Zero,
-            ValidateAudience = true,
-            ValidAudience = configuration["JwtSettings:Audience"],
-            ValidateIssuer = true,
-            ValidIssuer = configuration["JwtSettings:Issuer"],
-            ValidateIssuerSigningKey = true,
+            //ClockSkew = TimeSpan.Zero,
+            ValidateAudience = false,
+            //ValidAudience = settings.Audience,
+            ValidateIssuer = false,
+            //ValidIssuer = settings.Issuer,
+            ValidateIssuerSigningKey = false,
             IssuerSigningKey = new SymmetricSecurityKey(tokenKey)
         };
     }

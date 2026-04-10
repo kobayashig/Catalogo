@@ -2,7 +2,7 @@ namespace Catalogo.Domain.Abstract;
 
 public class BaseEntity
 {
-    public Guid Id { get; protected set; }
+    public Guid Id { get; private set; }
     public DateTime DtCriacao { get; protected set; }
     public bool IsAtivo { get; set; }
     
@@ -12,4 +12,6 @@ public class BaseEntity
         DtCriacao = DateTime.Now;
         IsAtivo = true;
     }
+    
+    public void SetId(Guid id) => Id = id;
 }

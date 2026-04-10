@@ -1,5 +1,4 @@
 using Catalogo.Application.Dtos.User;
-using Catalogo.Application.Handlers.User;
 using Catalogo.Application.Interface;
 using Catalogo.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
@@ -17,30 +16,29 @@ public class UserController : ControllerBase
     {
         _handler = handler;
     }
-
-    [Authorize(Roles = nameof(Roles.Admin))]
-    [Authorize(Roles = nameof(Roles.User))]
+    
+    [Authorize]
     [HttpGet("get-user")]
-    public async Task<IResult> GetAllAsync()
+    public async Task<IActionResult> GetAllAsync()
     {
         var result = await _handler.GetAllAsync();
-        return Results.Ok(result);
+        return Ok(result);
     }
 
-    [Authorize(Roles = nameof(Roles.Admin))]
+    [Authorize]
     [HttpPost("register")]
-    public async Task<IResult> RegisterAsync([FromBody] UserRegisterRequest request)
+    public async Task<IActionResult> RegisterAsync([FromBody] UserRegisterRequest request)
     {
         var result = await _handler.RegisterAsync(request);
 
         if (!result.IsSuccess)
             return result?.Erro?.Code switch
             {
-                ErrorType.BadRequest => Results.BadRequest(result.Erro),
-                ErrorType.Conflict => Results.Conflict(result.Erro),
-                _ => Results.InternalServerError(result?.Erro)
+                ErrorType.BadRequest => BadRequest(result.Erro),
+                ErrorType.Conflict => Conflict(result.Erro),
+                _ => StatusCode(StatusCodes.Status500InternalServerError, result?.Erro)
             };
         
-        return Results.Ok(result.Value);
+        return Ok(result.Value);
     }
 }
